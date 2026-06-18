@@ -5,11 +5,12 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import provisioner
 from .config import ANSWERS_DIR, BASE_DIR
+from .drivers.registry import get_driver
 from .jobs import JOBS
 from .models import NetworkConfig, VMCreateRequest
 from .profiles import OS_PROFILES
+from .targets import load_targets
 
 app = FastAPI(title="VM Auto-Install")
 app.mount("/answers", StaticFiles(directory=str(ANSWERS_DIR)), name="answers")
@@ -22,13 +23,14 @@ async def index(request: Request):
     return templates.TemplateResponse(
         request,
         "index.html",
-        {"profiles": OS_PROFILES, "jobs": JOBS.all()},
+        {"profiles": OS_PROFILES, "targets": load_targets(), "jobs": JOBS.all()},
     )
 
 
 @app.post("/vms")
 async def create_vm(
     profile: str = Form(...),
+    target_id: str = Form(...),
     vm_name: str = Form(...),
     vcpus: int = Form(2),
     ram_mb: int = Form(2048),
@@ -51,8 +53,14 @@ async def create_vm(
     if profile not in OS_PROFILES:
         raise HTTPException(400, "Profil OS inconnu")
 
+    targets = load_targets()
+    target = targets.get(target_id)
+    if not target:
+        raise HTTPException(400, "Cible d'hébergement inconnue (vérifiez data/targets.json)")
+
     req = VMCreateRequest(
         profile=profile,
+        target_id=target_id,
         vm_name=vm_name,
         vcpus=vcpus,
         ram_mb=ram_mb,
@@ -75,8 +83,10 @@ async def create_vm(
         virtio_iso_path=virtio_iso_path or None,
     )
 
+    profile_def = OS_PROFILES[profile]
+    driver = get_driver(target.type)
     job = JOBS.create(vm_name=req.vm_name, profile=req.profile)
-    asyncio.create_task(provisioner.run(job, req))
+    asyncio.create_task(driver.provision(target, req, profile_def, job))
     return RedirectResponse(url=f"/jobs/{job.id}", status_code=303)
 
 

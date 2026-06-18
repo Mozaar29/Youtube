@@ -13,6 +13,7 @@ class NetworkConfig(BaseModel):
 
 class VMCreateRequest(BaseModel):
     profile: str
+    target_id: str
     vm_name: str
     vcpus: int = 2
     ram_mb: int = 2048

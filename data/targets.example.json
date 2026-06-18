@@ -1,0 +1,23 @@
+[
+  {
+    "id": "local-kvm",
+    "label": "Hyperviseur KVM local",
+    "type": "libvirt",
+    "libvirt_uri": "qemu:///system"
+  },
+  {
+    "id": "proxmox-prod",
+    "label": "Cluster Proxmox - Datacenter",
+    "type": "proxmox",
+    "proxmox_host": "192.168.1.10",
+    "proxmox_port": 8006,
+    "proxmox_node": "pve1",
+    "proxmox_token_id": "root@pam!vm-autoinstall",
+    "proxmox_token_secret": "REMPLACER-PAR-LE-SECRET-DU-TOKEN",
+    "proxmox_verify_ssl": false,
+    "proxmox_iso_storage": "local",
+    "proxmox_disk_storage": "local-lvm",
+    "proxmox_snippets_storage": "local",
+    "proxmox_bridge": "vmbr0"
+  }
+]

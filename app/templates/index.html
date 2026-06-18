@@ -10,6 +10,21 @@
 
   <form method="post" action="/vms">
     <fieldset>
+      <legend>Cible d'hébergement</legend>
+      <label>Hyperviseur
+        <select name="target_id" required>
+          {% for tid, t in targets.items() %}
+          <option value="{{ tid }}">{{ t.label }} ({{ t.type }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% if not targets %}
+      <p style="color:#b00">Aucune cible configurée. Copiez <code>data/targets.example.json</code> vers
+        <code>data/targets.json</code> et adaptez-le à votre infrastructure.</p>
+      {% endif %}
+    </fieldset>
+
+    <fieldset>
       <legend>Système</legend>
       <label>Profil OS
         <select name="profile" required>
@@ -32,7 +47,7 @@
       <label>vCPUs <input type="number" name="vcpus" value="2" min="1"></label>
       <label>RAM (MiB) <input type="number" name="ram_mb" value="2048" min="512"></label>
       <label>Disque (Go) <input type="number" name="disk_gb" value="20" min="5"></label>
-      <label>Réseau libvirt <input name="libvirt_network" value="default"></label>
+      <label>Réseau libvirt (ignoré pour une cible Proxmox) <input name="libvirt_network" value="default"></label>
     </fieldset>
 
     <fieldset>

@@ -9,3 +9,6 @@ data/vms/*
 !data/vms/.gitkeep
 data/answers/*
 !data/answers/.gitkeep
+
+# Contains Proxmox API tokens — never commit, copy from targets.example.json
+data/targets.json

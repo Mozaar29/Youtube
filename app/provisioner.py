@@ -6,10 +6,9 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from passlib.hash import sha512_crypt
 
 from . import iso_manager
-from .config import ANSWERS_DIR, BASE_DIR, LIBVIRT_URI, PUBLIC_BASE_URL, VM_DIR
+from .config import ANSWERS_DIR, BASE_DIR, LIBVIRT_URI as DEFAULT_LIBVIRT_URI, PUBLIC_BASE_URL, VM_DIR
 from .jobs import Job
 from .models import VMCreateRequest
-from .profiles import OS_PROFILES
 
 JINJA_ENV = Environment(
     loader=FileSystemLoader(str(BASE_DIR / "app" / "templates" / "answers")),
@@ -19,10 +18,10 @@ JINJA_ENV = Environment(
 )
 
 
-async def run(job: Job, req: VMCreateRequest) -> None:
+async def run(job: Job, req: VMCreateRequest, profile: dict, libvirt_uri: str | None = None) -> None:
+    """Provision a VM on a local KVM/libvirt host via virt-install."""
+    uri = libvirt_uri or DEFAULT_LIBVIRT_URI
     try:
-        profile = OS_PROFILES[req.profile]
-
         job.status = "downloading_iso"
         manual_path = req.windows_iso_path if profile["family"] == "autounattend" else None
         iso_path = await iso_manager.ensure_iso(req.profile, job.append_log, manual_path=manual_path)
@@ -41,14 +40,14 @@ async def run(job: Job, req: VMCreateRequest) -> None:
         job.append_log(f"Disque créé: {disk_path}")
 
         job.status = "installing"
-        cmd = build_virt_install_cmd(req, profile, iso_path, disk_path, extra_args, extra_cdroms)
+        cmd = build_virt_install_cmd(req, profile, iso_path, disk_path, extra_args, extra_cdroms, uri)
         job.append_log("Commande: " + " ".join(cmd))
         _run(cmd, job)
 
         job.status = "running"
         job.append_log(
             "VM créée, installation automatique lancée. "
-            f"Suivez sa progression avec: virsh --connect {LIBVIRT_URI} console {req.vm_name}"
+            f"Suivez sa progression avec: virsh --connect {uri} console {req.vm_name}"
         )
     except Exception as exc:  # noqa: BLE001 - surface any failure to the job log
         job.status = "error"
@@ -129,10 +128,11 @@ def build_virt_install_cmd(
     disk_path: Path,
     extra_args: list,
     extra_cdroms: list,
+    libvirt_uri: str,
 ) -> list:
     cmd = [
         "virt-install",
-        "--connect", LIBVIRT_URI,
+        "--connect", libvirt_uri,
         "--name", req.vm_name,
         "--memory", str(req.ram_mb),
         "--vcpus", str(req.vcpus),
