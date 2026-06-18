@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+data/isos/*
+!data/isos/.gitkeep
+data/vms/*
+!data/vms/.gitkeep
+data/answers/*
+!data/answers/.gitkeep

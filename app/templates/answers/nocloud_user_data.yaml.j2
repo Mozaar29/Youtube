@@ -1,0 +1,33 @@
+#cloud-config
+autoinstall:
+  version: 1
+  locale: {{ req.locale }}
+  keyboard:
+    layout: {{ req.keyboard_layout }}
+  identity:
+    hostname: {{ req.hostname }}
+    username: {{ req.username }}
+    password: "{{ password_hash }}"
+  ssh:
+    install-server: true
+    allow-pw: true
+  network:
+    network:
+      version: 2
+      ethernets:
+        anyif:
+          match:
+            name: "en*"
+{% if req.network.mode == "static" %}
+          addresses: [{{ req.network.ip_address }}/24]
+          gateway4: {{ req.network.gateway }}
+          nameservers:
+            addresses: [{{ req.network.dns }}]
+{% else %}
+          dhcp4: true
+{% endif %}
+  storage:
+    layout:
+      name: lvm
+  timezone: {{ req.timezone }}
+  late-commands: []

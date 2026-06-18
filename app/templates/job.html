@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>{{ job.vm_name }} - VM Auto-Install</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <p><a href="/">&larr; Retour</a></p>
+  <h1>{{ job.vm_name }} ({{ job.profile }})</h1>
+  <p>Statut: <strong id="status">{{ job.status }}</strong></p>
+  <pre id="log">{% for line in job.log %}{{ line }}
+{% endfor %}</pre>
+  {% if job.error %}<p style="color:red">Erreur: {{ job.error }}</p>{% endif %}
+
+  <script>
+    const jobId = "{{ job.id }}";
+    async function poll() {
+      const res = await fetch(`/api/jobs/${jobId}`);
+      const data = await res.json();
+      document.getElementById("status").textContent = data.status;
+      document.getElementById("log").textContent = data.log.join("\n");
+      if (!["running", "error"].includes(data.status)) {
+        setTimeout(poll, 2000);
+      }
+    }
+    setTimeout(poll, 2000);
+  </script>
+</body>
+</html>

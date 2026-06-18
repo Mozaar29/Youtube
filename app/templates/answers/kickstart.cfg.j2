@@ -1,0 +1,26 @@
+lang en_US.UTF-8
+keyboard {{ req.keyboard_layout }}
+timezone {{ req.timezone }} --utc
+
+{% if req.network.mode == "static" %}
+network --bootproto=static --ip={{ req.network.ip_address }} --netmask={{ req.network.netmask }} --gateway={{ req.network.gateway }} --nameserver={{ req.network.dns }} --hostname={{ req.hostname }} --activate
+{% else %}
+network --bootproto=dhcp --hostname={{ req.hostname }} --activate
+{% endif %}
+
+rootpw --iscrypted {{ password_hash }}
+user --name={{ req.username }} --password={{ password_hash }} --iscrypted --groups=wheel
+
+bootloader --location=mbr
+clearpart --all --initlabel
+autopart --type=lvm
+
+selinux --enforcing
+firewall --enabled --service=ssh
+
+reboot
+
+%packages
+@core
+openssh-server
+%end

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>VM Auto-Install</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <h1>Auto-installation de VM</h1>
+
+  <form method="post" action="/vms">
+    <fieldset>
+      <legend>Système</legend>
+      <label>Profil OS
+        <select name="profile" required>
+          {% for key, p in profiles.items() %}
+          <option value="{{ key }}">{{ p.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Chemin ISO (requis pour le profil Windows)
+        <input name="windows_iso_path" placeholder="/chemin/vers/win.iso">
+      </label>
+      <label>ISO pilotes VirtIO (optionnel, Windows)
+        <input name="virtio_iso_path" placeholder="/chemin/vers/virtio-win.iso">
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Machine virtuelle</legend>
+      <label>Nom de la VM <input name="vm_name" required></label>
+      <label>vCPUs <input type="number" name="vcpus" value="2" min="1"></label>
+      <label>RAM (MiB) <input type="number" name="ram_mb" value="2048" min="512"></label>
+      <label>Disque (Go) <input type="number" name="disk_gb" value="20" min="5"></label>
+      <label>Réseau libvirt <input name="libvirt_network" value="default"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Système &amp; utilisateur</legend>
+      <label>Hostname <input name="hostname" required></label>
+      <label>Utilisateur <input name="username" required></label>
+      <label>Mot de passe <input type="password" name="password" required></label>
+      <label>Fuseau horaire <input name="timezone" value="Europe/Paris"></label>
+      <label>Locale <input name="locale" value="fr_FR.UTF-8"></label>
+      <label>Clavier <input name="keyboard_layout" value="fr"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Réseau invité</legend>
+      <label>Mode
+        <select name="network_mode">
+          <option value="dhcp">DHCP</option>
+          <option value="static">Statique</option>
+        </select>
+      </label>
+      <label>Adresse IP <input name="ip_address" placeholder="192.168.1.50"></label>
+      <label>Masque <input name="netmask" value="255.255.255.0"></label>
+      <label>Passerelle <input name="gateway" placeholder="192.168.1.1"></label>
+      <label>DNS <input name="dns" value="8.8.8.8"></label>
+    </fieldset>
+
+    <button type="submit">Lancer l'installation</button>
+  </form>
+
+  <h2>Installations</h2>
+  <table>
+    <tr><th>VM</th><th>Profil</th><th>Statut</th><th></th></tr>
+    {% for job in jobs %}
+    <tr>
+      <td>{{ job.vm_name }}</td>
+      <td>{{ job.profile }}</td>
+      <td>{{ job.status }}</td>
+      <td><a href="/jobs/{{ job.id }}">Détails</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
