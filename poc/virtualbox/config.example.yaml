@@ -1,0 +1,38 @@
+# Copiez ce fichier en config.yaml et adaptez-le à votre poste.
+#
+# Réseau "host-only" VirtualBox : créez/listez vos réseaux host-only avec
+#   VBoxManage list hostonlynets        (VBox >= 7.0)
+#   VBoxManage list hostonlyifs         (VBox < 7.0)
+# et choisissez une IP statique dans le même sous-réseau que celui-ci.
+
+vm_name: poc-ubuntu-vbox
+vcpus: 2
+ram_mb: 2048
+disk_gb: 10
+
+cloud_image_url: "https://cloud-images.ubuntu.com/releases/24.04/release/ubuntu-24.04-server-cloudimg-amd64.img"
+
+hostname: poc-ubuntu
+username: poclab
+password: ChangeMe123!
+ssh_public_key: ""   # optionnel, en plus du mot de passe
+timezone: Europe/Paris
+banner: "InfraLab PoC - VM provisionnee automatiquement"
+packages:
+  - qemu-guest-agent
+  - curl
+
+network:
+  mode: static          # "static" ou "dhcp"
+  ip_address: 192.168.56.20
+  prefix: 24
+  gateway: 192.168.56.1
+  dns: 1.1.1.1
+
+hostonly_adapter: vboxnet0
+
+ssh_user: poclab
+ssh_password: ChangeMe123!
+ssh_timeout_seconds: 300
+
+cleanup_after: false   # true = poweroff + suppression de la VM en fin de PoC

@@ -1,0 +1,14 @@
+version: 2
+ethernets:
+  anyif:
+    match:
+      name: "en*"
+    set-name: eth0
+{% if network.mode == "static" %}
+    addresses: [{{ network.ip_address }}/{{ network.prefix }}]
+    gateway4: {{ network.gateway }}
+    nameservers:
+      addresses: [{{ network.dns }}]
+{% else %}
+    dhcp4: true
+{% endif %}

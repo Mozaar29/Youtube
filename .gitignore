@@ -12,3 +12,7 @@ data/answers/*
 
 # Contains Proxmox API tokens — never commit, copy from targets.example.json
 data/targets.json
+
+# PoC VirtualBox: cache d'images, disques VDI et ISO générées, config locale
+poc/virtualbox/work/
+poc/virtualbox/config.yaml

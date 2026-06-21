@@ -1,0 +1,36 @@
+#cloud-config
+hostname: {{ hostname }}
+manage_etc_hosts: true
+ssh_pwauth: true
+disable_root: true
+
+users:
+  - name: {{ username }}
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: false
+    passwd: "{{ password_hash }}"
+{% if ssh_public_key %}
+    ssh_authorized_keys:
+      - {{ ssh_public_key }}
+{% endif %}
+
+timezone: {{ timezone }}
+
+package_update: true
+package_upgrade: false
+packages:
+{% for pkg in packages %}
+  - {{ pkg }}
+{% endfor %}
+
+write_files:
+  - path: /etc/motd
+    owner: root:root
+    permissions: "0644"
+    content: |
+      {{ banner }}
+
+runcmd:
+  - "touch /var/lib/cloud/poc-cloudinit-done"
